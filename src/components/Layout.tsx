@@ -16,7 +16,7 @@ export function Layout({
     <div className={styles.shell}>
       <header className={styles.header}>
         <Link to="/" className={styles.brand}>
-          QA Hub
+          CursorAI
         </Link>
         {showDefaultTagline && (
           <span className={styles.tagline}>QA-ассистент для проектов UCP и HERMES</span>
