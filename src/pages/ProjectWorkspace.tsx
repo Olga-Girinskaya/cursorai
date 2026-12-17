@@ -1,7 +1,7 @@
-import { Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { Layout } from '../components/Layout';
-import { SectionCard } from '../components/SectionCard';
 import { TabBar } from '../components/TabBar';
+import { TaskList } from '../components/TaskList';
 import { useProjects } from '../context/ProjectsContext';
 import { DEFAULT_TAB_ID, getTabMeta } from '../data/tabTemplate';
 import { findProject } from '../storage/projects';
@@ -9,7 +9,7 @@ import styles from './ProjectWorkspace.module.css';
 
 export function ProjectWorkspace() {
   const { projectId, tabId } = useParams<{ projectId: string; tabId?: string }>();
-  const { state, runSection } = useProjects();
+  const { state } = useProjects();
 
   if (!projectId) {
     return <Navigate to="/" replace />;
@@ -20,7 +20,7 @@ export function ProjectWorkspace() {
     return (
       <Layout title="Проект не найден">
         <p>
-          <a href="/">Вернуться к списку проектов</a>
+          <Link to="/">Вернуться к списку проектов</Link>
         </p>
       </Layout>
     );
@@ -62,21 +62,10 @@ export function ProjectWorkspace() {
     >
       <TabBar projectId={projectId} tabs={project.tabs} />
       <p className={styles.tabHint}>
-        Секции ниже — точки запуска AI/ручных сценариев. В MVP кнопка «Запустить» только
-        имитирует прогон.
+        Задачи и вложенные сценарии задаются вручную. Автоматического выполнения нет — сценарий
+        описывает шаги и ожидания для проверки.
       </p>
-      <div className={styles.grid}>
-        {tab.sections.map((section) => (
-          <SectionCard
-            key={section.id}
-            section={section}
-            onRun={() => runSection(projectId, tab.id, section.id)}
-          />
-        ))}
-      </div>
-      {tab.sections.length === 0 && (
-        <p className={styles.empty}>На этой вкладке пока нет секций.</p>
-      )}
+      <TaskList tasks={tab.tasks} />
     </Layout>
   );
 }

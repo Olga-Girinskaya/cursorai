@@ -5,10 +5,12 @@ export function Layout({
   children,
   title,
   breadcrumbs,
+  showDefaultTagline = true,
 }: {
   children: React.ReactNode;
   title?: string;
   breadcrumbs?: { label: string; to?: string }[];
+  showDefaultTagline?: boolean;
 }) {
   return (
     <div className={styles.shell}>
@@ -16,7 +18,9 @@ export function Layout({
         <Link to="/" className={styles.brand}>
           QA Hub
         </Link>
-        <span className={styles.tagline}>Оркестрация QA-процессов</span>
+        {showDefaultTagline && (
+          <span className={styles.tagline}>QA-ассистент для проектов UCP и HERMES</span>
+        )}
       </header>
       <main className={styles.main}>
         {breadcrumbs && breadcrumbs.length > 0 && (

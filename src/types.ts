@@ -1,23 +1,21 @@
-export type RunStatus = 'idle' | 'running' | 'success' | 'error';
-
-export interface SectionRun {
-  status: RunStatus;
-  message?: string;
-  updatedAt?: string;
-}
-
-export interface Section {
+export interface Scenario {
   id: string;
   title: string;
   description: string;
-  lastRun: SectionRun;
+}
+
+export interface Task {
+  id: string;
+  title: string;
+  description: string;
+  scenarios: Scenario[];
 }
 
 export interface TabDefinition {
   id: string;
   label: string;
   enabled: boolean;
-  sections: Section[];
+  tasks: Task[];
 }
 
 export interface Project {
@@ -28,5 +26,6 @@ export interface Project {
 }
 
 export interface AppState {
+  version: 2;
   projects: Project[];
 }

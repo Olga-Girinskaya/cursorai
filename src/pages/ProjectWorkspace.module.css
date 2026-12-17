@@ -1,9 +1,3 @@
-.grid {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-}
-
 .tabHint {
   color: var(--text-muted);
   font-size: 0.9rem;

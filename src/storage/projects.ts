@@ -1,35 +1,51 @@
-import { createProjectTabs } from '../data/tabTemplate';
-import type { AppState, Project, SectionRun } from '../types';
+import { SEED_PROJECTS, createProjectTabs } from '../data/tabTemplate';
+import type { AppState, Project } from '../types';
 
-const STORAGE_KEY = 'qa-hub:v1';
+const STORAGE_KEY = 'qa-hub:v2';
 
-function demoProjects(): Project[] {
-  const names = ['Портал биллинга', 'Мобильное API', 'Админка контента'];
-  return names.map((name, i) => ({
-    id: `demo-${i + 1}`,
-    name,
-    createdAt: new Date(Date.now() - (i + 1) * 86400000).toISOString(),
-    tabs: createProjectTabs(),
+function seedProjects(): Project[] {
+  const tabs = createProjectTabs();
+  return SEED_PROJECTS.map((seed, i) => ({
+    id: seed.id,
+    name: seed.name,
+    createdAt: new Date(Date.now() - (SEED_PROJECTS.length - i) * 86400000).toISOString(),
+    tabs: tabs.map((tab) => ({
+      ...tab,
+      tasks: tab.tasks.map((task) => ({
+        ...task,
+        scenarios: task.scenarios.map((s) => ({ ...s })),
+      })),
+    })),
   }));
+}
+
+function initialState(): AppState {
+  return { version: 2, projects: seedProjects() };
+}
+
+function isValidState(parsed: unknown): parsed is AppState {
+  if (!parsed || typeof parsed !== 'object') return false;
+  const o = parsed as AppState;
+  return o.version === 2 && Array.isArray(o.projects) && o.projects.length > 0;
 }
 
 export function loadState(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      const initial: AppState = { projects: demoProjects() };
+      const initial = initialState();
       saveState(initial);
       return initial;
     }
-    const parsed = JSON.parse(raw) as AppState;
-    if (!parsed.projects?.length) {
-      const initial: AppState = { projects: demoProjects() };
+    const parsed = JSON.parse(raw) as unknown;
+    if (!isValidState(parsed)) {
+      const initial = initialState();
       saveState(initial);
       return initial;
     }
     return parsed;
   } catch {
-    const initial: AppState = { projects: demoProjects() };
+    const initial = initialState();
     saveState(initial);
     return initial;
   }
@@ -37,41 +53,6 @@ export function loadState(): AppState {
 
 export function saveState(state: AppState): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-export function createProject(name: string): Project {
-  return {
-    id: crypto.randomUUID(),
-    name: name.trim(),
-    createdAt: new Date().toISOString(),
-    tabs: createProjectTabs(),
-  };
-}
-
-export function updateSectionRun(
-  state: AppState,
-  projectId: string,
-  tabId: string,
-  sectionId: string,
-  lastRun: SectionRun,
-): AppState {
-  return {
-    projects: state.projects.map((p) => {
-      if (p.id !== projectId) return p;
-      return {
-        ...p,
-        tabs: p.tabs.map((tab) => {
-          if (tab.id !== tabId) return tab;
-          return {
-            ...tab,
-            sections: tab.sections.map((sec) =>
-              sec.id === sectionId ? { ...sec, lastRun } : sec,
-            ),
-          };
-        }),
-      };
-    }),
-  };
 }
 
 export function findProject(state: AppState, projectId: string): Project | undefined {
