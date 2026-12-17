@@ -1,0 +1,21 @@
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.tabHint {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+  line-height: 1.45;
+}
+
+.stub,
+.empty {
+  color: var(--text-muted);
+  padding: 2rem;
+  text-align: center;
+  background: var(--bg-muted);
+  border-radius: 10px;
+}
